@@ -3,9 +3,9 @@
 The accepted syntax is deliberately the union of what procps ``sysctl -p``
 and ``systemd-sysctl`` consume:
 
-* ``key = value`` — the only form procps ``sysctl -p`` and ``systemd-sysctl``
-  accept.  Anything else on a non-comment line is a warning: a setting that
-  only looks configured.
+* ``key = value`` and ``key value`` — the forms accepted by procps
+  ``sysctl -p`` and ``systemd-sysctl``. Anything else on a non-comment line is
+  a warning: a setting that only looks configured.
 * ``/`` and ``.`` are both legal key separators — the kernel only knows ``/``,
   the tools accept both.  Keys are normalized to dots so
   ``net/ipv4/ip_forward`` and ``net.ipv4.ip_forward`` are one key, not two.
@@ -19,6 +19,10 @@ dropped: an unparseable line is a setting that never reaches the kernel.
 from __future__ import annotations
 
 from .model import Assignment, ConfigFile
+
+import re
+
+_SYSCTL_KEY = re.compile(r"^[a-z][a-z0-9_-]*(?:[./][a-z0-9_*?[\]-]+)+$")
 
 
 def normalize_key(raw: str) -> str:
@@ -45,6 +49,11 @@ def parse_line(line: str) -> tuple[str, str, str] | None:
     if not stripped.strip() or stripped.lstrip().startswith(";"):
         return None
     if "=" not in stripped:
+        # systemd-sysctl accepts `key value` in addition to `key = value`;
+        # treating the first token as the key keeps those lines auditable.
+        parts = stripped.strip().split(None, 1)
+        if len(parts) == 2 and _SYSCTL_KEY.fullmatch(parts[0]):
+            return parts[0], parts[1].strip(), " "
         return None
     raw_key, _, value = stripped.partition("=")
     return raw_key.strip(), value.strip(), "="

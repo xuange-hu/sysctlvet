@@ -37,11 +37,12 @@ def test_parse_value_with_spaces_kept():
     assert config.assignments[0].value.startswith("|/usr/lib")
 
 
-def test_strict_equals_required():
-    # `key value` is not the sysctl.conf syntax; the line is a warning.
+def test_space_separated_systemd_assignment():
     config = parse("net.ipv4.ip_forward 1\n", "x.conf")
-    assert not config.assignments
-    assert len(config.warnings) == 1
+    assert len(config.assignments) == 1
+    assert config.assignments[0].value == "1"
+    assert config.assignments[0].eq_form == " "
+    assert not config.warnings
 
 
 def test_malformed_line_becomes_warning():
@@ -103,4 +104,4 @@ def test_saw_collapses_whitespace():
 def test_parse_line_helper():
     assert parse_line("k = v") == ("k", "v", "=")
     assert parse_line("# k = v") is None
-    assert parse_line("garbage without equals") is None
+    assert parse_line("garbage without equals or value") is None
