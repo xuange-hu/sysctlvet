@@ -116,3 +116,11 @@ def test_demo_runs_without_arguments(capsys):
 def test_no_command_prints_help(capsys):
     assert main([]) == 2
     assert "usage" in capsys.readouterr().out.lower()
+
+
+def test_rules_json_rejects_unknown_id_like_the_text_path(capsys):
+    """The JSON branch indexed RULES_BY_ID directly, so an unknown id escaped
+    as a KeyError traceback while the text branch exited 2. Both formats of
+    one command must agree that the input was invalid."""
+    assert main(["rules", "--rule", "SYS999", "--format", "json"]) == 2
+    assert "unknown rule" in capsys.readouterr().err
