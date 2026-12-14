@@ -1,4 +1,5 @@
 # sysctlvet
+[![ci](https://github.com/xuange-hu/sysctlvet/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/sysctlvet/actions/workflows/ci.yml)
 
 [![tests](https://img.shields.io/badge/tests-171-brightgreen)](https://github.com/xuange-hu/sysctlvet/actions)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
