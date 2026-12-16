@@ -23,7 +23,8 @@ def _emit(report, args) -> int:
     # 三态退出码：0 干净 / 1 命中门禁 / 2 没扫全。
     # 路径不存在、目录里没有匹配文件，都属于"没扫全"，不能退 0 ——
     # 否则 CI 里的 `sysctlvet scan /etc/sysctl.d` 在打错字时永远是绿的。
-    if getattr(report, "missing", None):
+    if getattr(report, "missing", None) or not report.targets:
+        sys.stderr.write("sysctlvet: no readable sysctl files under the given paths\n")
         return 2
     return 1 if report.should_fail(getattr(args, "fail_on", "high")) else 0
 
